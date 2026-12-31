@@ -1,0 +1,55 @@
+Здесь представлены инструкции рядом с крахом, посмотреть что это за код C можно и нужно в disassemblee_module.txt
+Из disassemblee_module.txt мы увидим что сломалось все на строчке int pid_val = *pid_ptr;
+Тут можно предположить что *pid_ptr как раз и указывает на несуществующий адрес. Вопрос откуда он там взялся и почему он не существует.
+См *1. Видим что в rax адрес пришел из rdi. 
+По соглашению вызовов x86-64 (System V AMD64 ABI) первый аргумент функции proc_fread(struct file *file, ...) приходит в регистре %rdi. 
+То есть %rdi — это указатель file, так как это у нас функция proc_fread(struct file *file, ...).
+Далее можно предположить что 0xa8 и 0x270 это смещения внутри rdi и rax которые соответствуют file->(0xa8)inode->(0x270)i_privat.
+Что именно это за код видно в disassemblee_module.txt (*2). Это код  int *pid_ptr = pde_data(file_inode(file));
+Можно сделать вывод что в i_privat у нас некорректный адрес. А что мы туда положили при __init? Указатель на target_pid
+Сделали мы это в момент insmod (когда выполнялся module_init) по цепочке функций:
+static int __init my_module_init(void) ->
+proc_info(target_pid) -> 
+proc_create_data(PROC_FNAME, 0644, NULL, &proc_fops, &target_pid)
+
+То есть target_pid это указатель на стеке программы insmod, записанный в i_privat поле inode файла.
+Из command.txt видно что init (insmod) у нас корректно завершился, записав указатель на target_pid в своем стеке, далее ядро очистило память insmod после завершения.
+Этот адрес перестал куда либо указывать. А в cat мы его пытаемся прочитать
+
+
+
+gutnikov@admin:~/kernel/module/proc_spy$ echo "Code: 9d 50 ff ff ff 48 81 ec 88 00 00 00 65 48 8b 04 25 28 00 00 00 48 89 45 d0 48 8b 87 a8 00 00 00 48 89 df 48 8b 80 70 02 00 00 <44> 8b 38 31 c0 f3 48 ab e8 57 d8 42 d2 44 89 ff e8 ef 9a 38 d2 31" | /usr/src/linux-headers-6.8.0-163/scripts/decodecode 
+Code: 9d 50 ff ff ff 48 81 ec 88 00 00 00 65 48 8b 04 25 28 00 00 00 48 89 45 d0 48 8b 87 a8 00 00 00 48 89 df 48 8b 80 70 02 00 00 <44> 8b 38 31 c0 f3 48 ab e8 57 d8 42 d2 44 89 ff e8 ef 9a 38 d2 31
+All code
+========
+   0:	9d                   	popf
+   1:	50                   	push   %rax
+   2:	ff                   	(bad)
+   3:	ff                   	(bad)
+   4:	ff 48 81             	decl   -0x7f(%rax)
+   7:	ec                   	in     (%dx),%al
+   8:	88 00                	mov    %al,(%rax)
+   a:	00 00                	add    %al,(%rax)
+   c:	65 48 8b 04 25 28 00 	mov    %gs:0x28,%rax
+  13:	00 00 
+  15:	48 89 45 d0          	mov    %rax,-0x30(%rbp)
+  19:	48 8b 87 a8 00 00 00 	mov    0xa8(%rdi),%rax      *1
+  20:	48 89 df             	mov    %rbx,%rdi
+  23:	48 8b 80 70 02 00 00 	mov    0x270(%rax),%rax     *1
+  2a:*	44 8b 38             	mov    (%rax),%r15d		<-- trapping instruction    НА НЕЙ ВСЕ СЛОМАЛОСЬ
+  2d:	31 c0                	xor    %eax,%eax
+  2f:	f3 48 ab             	rep stos %rax,%es:(%rdi)
+  32:	e8 57 d8 42 d2       	call   0xffffffffd242d88e
+  37:	44 89 ff             	mov    %r15d,%edi
+  3a:	e8 ef 9a 38 d2       	call   0xffffffffd2389b2e
+  3f:	31                   	.byte 0x31
+
+Code starting with the faulting instruction
+===========================================
+   0:	44 8b 38             	mov    (%rax),%r15d
+   3:	31 c0                	xor    %eax,%eax
+   5:	f3 48 ab             	rep stos %rax,%es:(%rdi)
+   8:	e8 57 d8 42 d2       	call   0xffffffffd242d864
+   d:	44 89 ff             	mov    %r15d,%edi
+  10:	e8 ef 9a 38 d2       	call   0xffffffffd2389b04
+  15:	31                   	.byte 0x31

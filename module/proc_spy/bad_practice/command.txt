@@ -1,0 +1,20 @@
+gutnikov@admin:~/kernel/module/proc_spy$ sudo make load PID=-3  НЕВАЖНО КАКОЕ ЗНАЧЕНИЕ
+rmmod print_proc
+rmmod: ERROR: Module print_proc is not currently loaded
+make: [Makefile:14: unload] Error 1 (ignored)
+make -C /lib/modules/6.8.0-163-generic/build M=/home/gutnikov/kernel/module/proc_spy modules
+make[1]: Entering directory '/usr/src/linux-headers-6.8.0-163-generic'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+  CC [M]  /home/gutnikov/kernel/module/proc_spy/print_proc.mod.o
+  LD [M]  /home/gutnikov/kernel/module/proc_spy/print_proc.o
+  MODPOST /home/gutnikov/kernel/module/proc_spy/Module.symvers
+  CC [M]  /home/gutnikov/kernel/module/proc_spy/print_proc.mod.o
+  LD [M]  /home/gutnikov/kernel/module/proc_spy/print_proc.ko
+  BTF [M] /home/gutnikov/kernel/module/proc_spy/print_proc.ko
+Skipping BTF generation for /home/gutnikov/kernel/module/proc_spy/print_proc.ko due to unavailability of vmlinux
+make[1]: Leaving directory '/usr/src/linux-headers-6.8.0-163-generic'
+insmod print_proc.ko target_pid=-3
+gutnikov@admin:~/kernel/module/proc_spy$ cat /proc/sys_info 
+Killed

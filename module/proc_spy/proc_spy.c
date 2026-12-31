@@ -44,7 +44,7 @@ static const struct proc_ops proc_fops = {
 
 int proc_info(int target_pid) {
     saved_pid = target_pid; // чтобы не было висячего указателя на стек
-    proc_entry = proc_create_data(PROC_FNAME, 0644, NULL, &proc_fops, &saved_pid); // Кладем указатель на target_pid в struct inode -> i_private моего файла
+    proc_entry = proc_create_data(PROC_FNAME, 0644, NULL, &proc_fops, &saved_pid); // Кладем указатель на saved_pid в struct inode -> i_private моего файла
     if (!proc_entry)
         return -ENOMEM;
     return 0;

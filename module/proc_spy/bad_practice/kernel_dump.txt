@@ -1,0 +1,69 @@
+[64980.252006] BUG: unable to handle page fault for address: ffffcdd140ad3b9c   НЕСУЩЕСТВУЮЩИЙ АДРЕС, ВЕДЕТ ВНИКУДА
+[64980.252006] #PF: supervisor read access in kernel mode
+[64980.252006] #PF: error_code(0x0000) - not-present page   НЕ ПРЕДСТАВЛЕНА ФИЗИЧЕСКАЯ СТРАНИЦА ДЛЯ ЭТОГО АДРЕСА
+[64980.252006] PGD 1000067 P4D 1000067 PUD 1275067 PMD 5c7e067 PTE 0    ЗНАЧЕНИЯ СТРАНИЦ ПАМЯТИ ПО УРОВНЯМ, ФИЗИЧЕСКИЙ УРОВЕНЬ = 0 (PTE)
+[64980.252006] Oops: 0000 [#1] PREEMPT SMP PTI
+[64980.252006] CPU: 1 PID: 10430 Comm: cat Tainted: G           OE      6.8.0-163-generic #163-Ubuntu
+[64980.252006] Hardware name: Red Hat KVM/RHEL, BIOS 1.17.0-1.el10 06/10/2025
+[64980.252006] RIP: 0010:proc_fread+0x4c/0x110 [print_proc]     ВИДИМ НАШУ ФУНКЦИЮ ВИНОВНИК И СМЕЩЕНИЕ ДО КОНКРЕТНОЙ ИНСТРУКЦИИ (+0x4c)
+Code БЕРЕМ, ОН НУЖЕН
+[64980.252006] Code: 9d 50 ff ff ff 48 81 ec 88 00 00 00 65 48 8b 04 25 28 00 00 00 48 89 45 d0 48 8b 87 a8 00 00 00 48 89 df 48 8b 80 70 02 00 00 <44> 8b 38 31 c0 f3 48 ab e8 57 d8 42 d2 44 89 ff e8 ef 9a 38 d2 31
+[64980.252006] RSP: 0018:ffffcdd1400ffc28 EFLAGS: 00010296
+[64980.252006] RAX: ffffcdd140ad3b9c RBX: ffffcdd1400ffc28 RCX: 0000000000000010    ВИДИМ НЕСУЩЕСТВУЮЩИЙ АДРЕС В RAX
+[64980.252006] RDX: 0000000000020000 RSI: 000071061e447000 RDI: ffffcdd1400ffc28
+[64980.252006] RBP: ffffcdd1400ffcd8 R08: 0000000000000001 R09: 0000000000000000
+[64980.252006] R10: 0000000000000000 R11: 0000000000000000 R12: 000071061e447000
+[64980.285020] R13: 0000000000020000 R14: ffffcdd1400ffda8 R15: 000071061e447000
+[64980.285020] FS:  000071061e4cd740(0000) GS:ffff88dd7dd00000(0000) knlGS:0000000000000000
+[64980.285020] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[64980.285020] CR2: ffffcdd140ad3b9c CR3: 0000000006796002 CR4: 0000000000370ef0
+[64980.285020] Call Trace:
+[64980.285020]  <TASK>
+[64980.285020]  ? __alloc_pages+0x1e9/0x350
+[64980.285020]  ? apparmor_file_permission+0x8b/0x1b0
+[64980.285020]  proc_reg_read+0x69/0xb0
+[64980.285020]  vfs_read+0xb1/0x3a0
+[64980.285020]  ? __lruvec_stat_mod_folio+0x70/0xc0
+[64980.285020]  ? set_ptes.isra.0+0x21/0xa0
+[64980.285020]  ? _raw_spin_unlock+0xe/0x40
+[64980.285020]  ksys_read+0x73/0x100
+[64980.285020]  __x64_sys_read+0x19/0x30
+[64980.285020]  x64_sys_call+0x1bf0/0x25a0
+[64980.285020]  do_syscall_64+0x87/0x180
+[64980.285020]  ? __count_memcg_events+0x6b/0x120
+[64980.285020]  ? count_memcg_events.constprop.0+0x2a/0x50
+[64980.285020]  ? handle_mm_fault+0xad/0x380
+[64980.285020]  ? arch_exit_to_user_mode_prepare.isra.0+0x1a/0xe0
+[64980.285020]  ? irqentry_exit_to_user_mode+0x38/0x1e0
+[64980.285020]  ? irqentry_exit+0x43/0x50
+[64980.285020]  ? clear_bhb_loop+0x60/0xb0
+[64980.285020]  ? clear_bhb_loop+0x60/0xb0
+[64980.285020]  ? clear_bhb_loop+0x60/0xb0
+[64980.285020]  entry_SYSCALL_64_after_hwframe+0x78/0x80
+[64980.285020] RIP: 0033:0x71061e31b971
+[64980.285020] Code: 00 48 8b 15 a9 74 0e 00 f7 d8 64 89 02 b8 ff ff ff ff eb bd e8 00 c4 01 00 f3 0f 1e fa 80 3d d5 f6 0e 00 00 74 13 31 c0 0f 05 <48> 3d 00 f0 ff ff 77 4f c3 66 0f 1f 44 00 00 55 48 89 e5 48 83 ec
+[64980.285020] RSP: 002b:00007fffd6b47d68 EFLAGS: 00000246 ORIG_RAX: 0000000000000000
+[64980.285020] RAX: ffffffffffffffda RBX: 0000000000020000 RCX: 000071061e31b971
+[64980.285020] RDX: 0000000000020000 RSI: 000071061e447000 RDI: 0000000000000003
+[64980.285020] RBP: 00007fffd6b47d90 R08: 0000000000000000 R09: 000071061e50e440
+[64980.285020] R10: 0000000000000022 R11: 0000000000000246 R12: 0000000000020000
+[64980.285020] R13: 000071061e447000 R14: 0000000000000003 R15: 0000000000000000
+[64980.285020]  </TASK>
+[64980.285020] Modules linked in: print_proc(OE) qrtr intel_rapl_msr intel_rapl_common intel_uncore_frequency_common intel_pmc_core intel_vsec pmt_telemetry pmt_class kvm_intel kvm irqbypass cfg80211 rapl i2c_i801 i2c_smbus binfmt_misc l
+pc_ich input_leds joydev mac_hid serio_raw sch_fq_codel dm_multipath msr efi_pstore nfnetlink dmi_sysfs qemu_fw_cfg ip_tables x_tables autofs4 btrfs blake2b_generic raid10 raid456 async_raid6_recov async_memcpy async_pq async_xor async_t
+x xor raid6_pq libcrc32c raid1 raid0 crct10dif_pclmul crc32_pclmul polyval_clmulni polyval_generic ghash_clmulni_intel sha256_ssse3 sha1_ssse3 psmouse ahci libahci virtio_rng xhci_pci xhci_pci_renesas aesni_intel crypto_simd cryptd [last
+ unloaded: print_proc(OE)]
+[64980.285020] CR2: ffffcdd140ad3b9c
+[64980.285020] ---[ end trace 0000000000000000 ]---
+[64980.285020] RIP: 0010:proc_fread+0x4c/0x110 [print_proc]
+[64980.285020] Code: 9d 50 ff ff ff 48 81 ec 88 00 00 00 65 48 8b 04 25 28 00 00 00 48 89 45 d0 48 8b 87 a8 00 00 00 48 89 df 48 8b 80 70 02 00 00 <44> 8b 38 31 c0 f3 48 ab e8 57 d8 42 d2 44 89 ff e8 ef 9a 38 d2 31
+[64980.285020] RSP: 0018:ffffcdd1400ffc28 EFLAGS: 00010296
+[64980.285020] RAX: ffffcdd140ad3b9c RBX: ffffcdd1400ffc28 RCX: 0000000000000010
+[64980.285020] RDX: 0000000000020000 RSI: 000071061e447000 RDI: ffffcdd1400ffc28
+[64980.285020] RBP: ffffcdd1400ffcd8 R08: 0000000000000001 R09: 0000000000000000
+[64980.285020] R10: 0000000000000000 R11: 0000000000000000 R12: 000071061e447000
+[64980.285020] R13: 0000000000020000 R14: ffffcdd1400ffda8 R15: 000071061e447000
+[64980.285020] FS:  000071061e4cd740(0000) GS:ffff88dd7dd00000(0000) knlGS:0000000000000000
+[64980.285020] CS:  0010 DS: 0000 ES: 0000 CR0: 0000000080050033
+[64980.285020] CR2: ffffcdd140ad3b9c CR3: 0000000006796002 CR4: 0000000000370ef0
+[64980.285020] note: cat[10430] exited with irqs disabled
